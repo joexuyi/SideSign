@@ -326,6 +326,7 @@ public final class DeveloperPortal: DeveloperPortalAPI, Sendable {
             "X-Apple-I-MD": a.oneTimePassword,
             "X-Apple-I-MD-LU": a.localUserID,
             "X-Apple-I-MD-RINFO": a.routingInfo,
+            "X-Apple-I-SRL-NO": (a.serialNumber.isEmpty || a.serialNumber == "0") ? Constants.GrandSlam.fallbackSerialNumber : a.serialNumber,
             "X-Mme-Device-Id": a.deviceID,
             "X-MMe-Client-Info": a.clientInfo,
             "X-Apple-I-Client-Time": a.clientTime,
@@ -437,6 +438,7 @@ public final class DeveloperPortal: DeveloperPortalAPI, Sendable {
             headers["X-Apple-I-MD"] = a.oneTimePassword
             headers["X-Apple-I-MD-LU"] = a.localUserID
             headers["X-Apple-I-MD-RINFO"] = a.routingInfo
+            headers["X-Apple-I-SRL-NO"] = (a.serialNumber.isEmpty || a.serialNumber == "0") ? Constants.GrandSlam.fallbackSerialNumber : a.serialNumber
             headers["X-Mme-Device-Id"] = a.deviceID
             headers["X-MMe-Client-Info"] = a.clientInfo
             headers["X-Apple-I-Client-Time"] = a.clientTime
