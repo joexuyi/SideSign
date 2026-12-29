@@ -15,9 +15,12 @@ public enum Constants {
         public static let service        = "iCloud"
         public static let headerVersion  = "1.0.1"
         public static let authApp        = "com.apple.gs.xcode.auth"
-        public static let clientBundleID = "com.SideStore.SideStore"
-        public static let clientAppName  = "SideStore"
-        public static let userAgent      = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.dt.Xcode/26.0)"
+        public static let clientBundleID = "com.apple.dt.Xcode"
+        public static let clientAppName  = "Xcode"
+        public static let userAgent      = "AuthKit/1 (Macintosh; OS X 27.2.1) (com.apple.dt.Xcode/27.0)"
+        public static let xcodeVersion   = "27.0 (27A5218g)"
+        /// Serial sent whenever an identity would otherwise carry "0" or none (fix 2).
+        public static let fallbackSerialNumber = "C02000000000"
     }
 
     // https://idmsa.apple.com/appleauth/auth/devices
@@ -129,8 +132,8 @@ public enum Constants {
 
     public enum Anisette {
         // "Mac OS X", not "macOS": GrandSlam answers a client info with "<macOS;" with HTTP 503.
-        public static let defaultClientInfo     = "<MacBookPro18,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
-        public static let defaultUserAgent      = AnisetteConstants.defaultUserAgent
+        public static let defaultClientInfo     = "<MacBookPro17,1> <Mac OS X;27.2.1;26B131> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+        public static let defaultUserAgent      = "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0"
 
         public enum URLs {
             public static let grandSlamLookup   = AnisetteConstants.URLs.grandSlamLookup
