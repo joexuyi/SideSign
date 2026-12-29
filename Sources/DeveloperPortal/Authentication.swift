@@ -27,11 +27,18 @@ public extension DeveloperPortal {
         debugLog("[SideSign] Starting authenticate...")
         verboseLog("[SideSign] Authenticating Apple ID: \(sanitizedAppleID)")
 
+        // Fix 2: a serial of "0" or "" is answered with -29004; fall back to the setup serial.
+        let gsSerialNumber = (anisetteData.serialNumber.isEmpty || anisetteData.serialNumber == "0")
+            ? Constants.GrandSlam.fallbackSerialNumber
+            : anisetteData.serialNumber
+
         let clientDictionary: [String: any Sendable] = [
             "bootstrap": true,
             "icscrec": true,
             "pbe": false,
             "prkgen": true,
+            // Fix 1: name the client app in the body as well as the headers.
+            "capp": "Xcode",
             "svct": customHeaders.grandSlam.service,
             "loc": anisetteData.locale,
             "X-Apple-Locale": anisetteData.locale,
@@ -40,7 +47,7 @@ public extension DeveloperPortal {
             "X-Mme-Device-Id": anisetteData.deviceID,
             "X-Apple-I-MD-LU": anisetteData.localUserID,
             "X-Apple-I-MD-RINFO": anisetteData.routingInfo,
-            "X-Apple-I-SRL-NO": anisetteData.serialNumber,
+            "X-Apple-I-SRL-NO": gsSerialNumber,
             "X-Apple-I-Client-Time": anisetteData.clientTime,
             "X-Apple-I-TimeZone": anisetteData.timeZone
         ]
@@ -327,10 +334,21 @@ public extension DeveloperPortal {
         ]
         headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
 
-        // Apple answers a password exchange that does not name its app with -20970.
-        if let operation = requestParameters["o"] as? String, operation == "init" || operation == "complete" {
-            request.setValue(Constants.GrandSlam.clientBundleID, forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id")
-            request.setValue(Constants.GrandSlam.clientAppName, forHTTPHeaderField: "X-Apple-Client-App-Name")
+        // Apple answers a password exchange that does not name its app with -20970, and one
+        // that names the wrong app (or a "0" serial) with -29004. Every GrandSlam request —
+        // init, complete and apptokens — therefore carries the full Xcode identity and the
+        // non-zero serial in its HTTP headers (fixes 1 + 2).
+        request.setValue(Constants.GrandSlam.clientBundleID, forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id")
+        request.setValue(Constants.GrandSlam.clientAppName, forHTTPHeaderField: "X-Apple-Client-App-Name")
+        request.setValue(h.grandSlam.authApp, forHTTPHeaderField: "X-Apple-App-Info")
+        request.setValue(Constants.GrandSlam.xcodeVersion, forHTTPHeaderField: "X-Xcode-Version")
+        let headerSerial = (anisetteData.serialNumber.isEmpty || anisetteData.serialNumber == "0")
+            ? Constants.GrandSlam.fallbackSerialNumber
+            : anisetteData.serialNumber
+        request.setValue(headerSerial, forHTTPHeaderField: "X-Apple-I-SRL-NO")
+        // Fix 5: never send a client info with "<macOS;" (answered with HTTP 503).
+        if let info = request.value(forHTTPHeaderField: "X-MMe-Client-Info") {
+            request.setValue(info.replacingOccurrences(of: "<macOS;", with: "<Mac OS X;"), forHTTPHeaderField: "X-MMe-Client-Info")
         }
 
         if let allHeaders = request.allHTTPHeaderFields {
@@ -926,7 +944,7 @@ public extension DeveloperPortal {
             "X-MMe-Client-Info": a.clientInfo,
             "X-Apple-I-MD-LU": a.localUserID,
             "X-Apple-I-MD-RINFO": a.routingInfo,
-            "X-Apple-I-SRL-NO": a.serialNumber,
+            "X-Apple-I-SRL-NO": (a.serialNumber.isEmpty || a.serialNumber == "0") ? Constants.GrandSlam.fallbackSerialNumber : a.serialNumber,
             "X-Apple-I-Client-Time": a.clientTime,
             "X-Apple-Locale": a.locale,
             "X-Apple-I-TimeZone": a.timeZone,
